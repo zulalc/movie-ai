@@ -42,6 +42,22 @@ export interface Movie {
   original_language: string;
 }
 
+export interface MovieDetails extends Movie {
+  tagline: string;
+  runtime: number | null;
+  genres: {
+    id: number;
+    name: string;
+  }[];
+  status: string;
+  budget: number;
+  revenue: number;
+  production_companies: {
+    id: number;
+    name: string;
+  }[];
+}
+
 export interface Person {
   id: number;
   name: string;
@@ -121,7 +137,7 @@ export const fetchUpcoming = async (page: number = 1) => {
 // --------------------------------------------------
 
 export const fetchDetails = async (id: number) => {
-  const { data } = await tmdb.get<Movie>(`/movie/${id}`);
+  const { data } = await tmdb.get<MovieDetails>(`/movie/${id}`);
 
   return data;
 };

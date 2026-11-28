@@ -34,8 +34,9 @@ export default async function Home() {
             />
           )}
 
-          <div className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/80 to-background/20" />
-          <div className="absolute inset-0 -z-10 bg-linear-to-t from-background via-transparent to-transparent" />
+          <div className="absolute inset-0 -z-10 bg-linear-to-r from-background/60 via-background/20 to-transparent dark:from-background dark:via-background/80 dark:to-background/20" />
+
+          <div className="absolute inset-0 -z-10 bg-linear-to-t from-background/80 via-background/20 to-transparent dark:from-background dark:via-transparent dark:to-transparent" />
 
           <div className="mx-auto flex min-h-130 max-w-7xl items-center px-6 py-20 md:min-h-150">
             <div className="max-w-2xl space-y-6">
@@ -48,22 +49,24 @@ export default async function Home() {
                 {featured.title}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-4 text-sm text-foreground/80">
                 {featured.release_date && (
                   <span>{new Date(featured.release_date).getFullYear()}</span>
                 )}
 
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1.5">
                   <Star className="size-4 fill-yellow-400 text-yellow-400" />
-                  {featured.vote_average.toFixed(1)}
+                  <span className="font-medium text-foreground">
+                    {featured.vote_average.toFixed(1)}
+                  </span>
                 </span>
 
-                <span className="rounded-md border border-border px-2 py-1">
+                <span className="rounded-md border border-foreground/20 bg-background/40 px-2 py-1 text-xs font-medium text-foreground backdrop-blur-sm">
                   Movie
                 </span>
               </div>
 
-              <p className="line-clamp-3 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
+              <p className="line-clamp-3 max-w-xl text-base leading-relaxed text-foreground/80 md:text-lg">
                 {featured.overview}
               </p>
 
