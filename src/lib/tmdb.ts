@@ -75,6 +75,15 @@ export interface PersonMovieCredit extends Movie {
   credit_id?: string;
 }
 
+export interface PersonSearchResult {
+  id: number;
+  name: string;
+  profile_path: string | null;
+  known_for_department: string;
+  known_for: Movie[];
+  popularity: number;
+}
+
 export interface Credits {
   id: number;
   cast: CastMember[];
@@ -240,6 +249,17 @@ export const fetchPersonMovies = async (id: number) => {
     cast: PersonMovieCredit[];
     crew: PersonMovieCredit[];
   }>(`/person/${id}/movie_credits`);
+
+  return data;
+};
+
+export const searchPeople = async (query: string, page: number = 1) => {
+  const { data } = await tmdb.get<TMDBResponse<PersonSearchResult>>(
+    "/search/person",
+    {
+      params: { query, page },
+    },
+  );
 
   return data;
 };
