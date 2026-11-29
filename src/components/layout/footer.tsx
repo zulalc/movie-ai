@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { Clapperboard, Heart } from "lucide-react";
-import { GitHub } from "@better-auth-ui/react";
 
 const footerLinks = [
   {
-    title: "Explore",
+    title: "Discover",
     links: [
-      { label: "Discover", href: "/" },
+      { label: "Explore", href: "/explore" },
       { label: "Search movies", href: "/search" },
       { label: "Movie generator", href: "/generator" },
     ],

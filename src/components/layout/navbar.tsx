@@ -12,13 +12,15 @@ import {
   ListVideo,
   Menu,
   X,
+  Home,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const navigation = [
-  { label: "Discover", href: "/", icon: Compass },
+  { label: "Home", href: "/", icon: Home },
+  { label: "Explore", href: "/explore", icon: Compass },
   { label: "Search", href: "/search", icon: Search },
   { label: "Generator", href: "/generator", icon: Sparkles },
   { label: "Lists", href: "/lists", icon: ListVideo },
