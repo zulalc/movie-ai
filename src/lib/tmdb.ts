@@ -68,6 +68,13 @@ export interface Person {
   known_for_department: string;
 }
 
+export interface PersonMovieCredit extends Movie {
+  character?: string;
+  job?: string;
+  department?: string;
+  credit_id?: string;
+}
+
 export interface Credits {
   id: number;
   cast: CastMember[];
@@ -129,7 +136,16 @@ export const fetchUpcoming = async (page: number = 1) => {
     params: { page },
   });
 
-  return data;
+  const cutoff = new Date();
+  cutoff.setMonth(cutoff.getMonth() - 3);
+  const cutoffDate = cutoff.toISOString().split("T")[0];
+
+  return {
+    ...data,
+    results: data.results
+      .filter((movie) => movie.release_date >= cutoffDate)
+      .sort((a, b) => b.release_date.localeCompare(a.release_date)),
+  };
 };
 
 // --------------------------------------------------
@@ -177,6 +193,22 @@ export const fetchMovies = async (
   return data;
 };
 
+export const fetchTrendingPage = async (page: number = 1) => {
+  const { data } = await tmdb.get<TMDBResponse<Movie>>("/trending/movie/week", {
+    params: { page },
+  });
+
+  return data;
+};
+
+export const fetchPopular = async (page: number = 1) => {
+  const { data } = await tmdb.get<TMDBResponse<Movie>>("/movie/popular", {
+    params: { page },
+  });
+
+  return data;
+};
+
 // --------------------------------------------------
 // Search Movies
 // --------------------------------------------------
@@ -205,8 +237,8 @@ export const fetchPerson = async (id: number) => {
 
 export const fetchPersonMovies = async (id: number) => {
   const { data } = await tmdb.get<{
-    cast: Movie[];
-    crew: Movie[];
+    cast: PersonMovieCredit[];
+    crew: PersonMovieCredit[];
   }>(`/person/${id}/movie_credits`);
 
   return data;
