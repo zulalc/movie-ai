@@ -24,6 +24,18 @@ function formatRuntime(runtime: number | null) {
   return `${hours}h ${minutes}m`;
 }
 
+export function formatDate(date: string | null) {
+  if (!date) return "N/A";
+
+  const options: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  };
+
+  return new Date(date).toLocaleDateString(undefined, options);
+}
+
 export default async function MoviePage({ params }: MoviePageProps) {
   const { id } = await params;
   const movieId = Number(id);
@@ -181,12 +193,14 @@ export default async function MoviePage({ params }: MoviePageProps) {
               {movie.overview || "No overview available."}
             </p>
 
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-2">
               <div>
                 <p className="mb-1 text-sm text-muted-foreground">
                   Release date
                 </p>
-                <p className="font-medium">{movie.release_date || "N/A"}</p>
+                <p className="font-medium">
+                  {formatDate(movie.release_date) || "N/A"}
+                </p>
               </div>
 
               <div>
@@ -223,17 +237,21 @@ export default async function MoviePage({ params }: MoviePageProps) {
 
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {cast.map((person) => (
-              <div key={`${person.id}-${person.character}`}>
+              <Link
+                key={`${person.id}-${person.character}`}
+                href={`/person/${person.id}`}
+                className="group"
+              >
                 {person.profile_path ? (
                   <Image
                     src={`${imagePath}${person.profile_path}`}
                     alt={person.name}
                     width={300}
                     height={450}
-                    className="mb-3 aspect-2/3 w-full rounded-lg object-cover"
+                    className="mb-3 aspect-2/3 w-full rounded-lg object-cover shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lg group-hover:shadow-black/15 dark:group-hover:shadow-white/15"
                   />
                 ) : (
-                  <div className="mb-3 flex aspect-2/3 items-center justify-center rounded-lg bg-card text-sm text-muted-foreground">
+                  <div className="mb-3 flex aspect-2/3 items-center justify-center rounded-lg bg-card text-sm text-muted-foreground shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lg group-hover:shadow-black/15 dark:group-hover:shadow-white/15">
                     No image
                   </div>
                 )}
@@ -242,7 +260,7 @@ export default async function MoviePage({ params }: MoviePageProps) {
                 <p className="text-sm text-muted-foreground">
                   {person.character || "Unknown role"}
                 </p>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
