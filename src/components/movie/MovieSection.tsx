@@ -7,10 +7,12 @@ function MovieSection({
   title,
   description,
   movies,
+  link,
 }: {
   title: string;
   description: string;
   movies: Movie[];
+  link: string;
 }) {
   if (!movies?.length) return null;
 
@@ -23,7 +25,7 @@ function MovieSection({
         </div>
 
         <Link
-          href="/search"
+          href={link}
           className="flex shrink-0 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           Explore

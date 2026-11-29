@@ -76,11 +76,11 @@ export default async function Home() {
                   className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground transition-opacity hover:opacity-90"
                 >
                   <Play className="size-4 fill-current" />
-                  Explore movie
+                  Get Details
                 </Link>
 
                 <Link
-                  href="/search"
+                  href="/explore"
                   className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/50 px-6 py-3 font-medium backdrop-blur-sm transition-colors hover:bg-accent"
                 >
                   Discover more
@@ -98,24 +98,28 @@ export default async function Home() {
           title="Trending now"
           description="The movies everyone's talking about."
           movies={trending}
+          link="/explore"
         />
 
         <MovieSection
           title="Popular movies"
           description="Popular picks worth adding to your watchlist."
           movies={popular.results}
+          link="/explore?category=popular"
         />
 
         <MovieSection
           title="Top rated"
           description="Movies that have earned their place."
           movies={topRated.results}
+          link="/explore?category=top-rated"
         />
 
         <MovieSection
           title="Coming soon"
           description="A first look at what's on the horizon."
           movies={upcoming.results}
+          link="/explore?category=upcoming"
         />
       </div>
     </div>
