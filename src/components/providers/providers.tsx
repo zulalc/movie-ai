@@ -26,6 +26,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <AuthProvider
           authClient={authClient}
+          basePaths={{
+            settings: "/account",
+          }}
+          viewPaths={{
+            settings: {
+              account: "profile",
+            },
+          }}
           socialProviders={["google", "github"]}
           emailAndPassword={{ requireEmailVerification: false }}
           navigate={({ to, replace }) => {

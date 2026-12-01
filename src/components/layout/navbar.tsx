@@ -17,6 +17,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { UserButton } from "../auth/user/user-button";
 
 const navigation = [
   { label: "Home", href: "/", icon: Home },
@@ -83,9 +84,7 @@ export function Navbar() {
             {!isPending && (
               <>
                 {isSignedIn ? (
-                  <Link href="/profile">
-                    {session.user.name || "My profile"}
-                  </Link>
+                  <UserButton className="cursor-pointer" size="icon" />
                 ) : (
                   <>
                     <Link href="/auth/sign-in">Sign in</Link>
@@ -132,9 +131,7 @@ export function Navbar() {
               {!isPending && (
                 <>
                   {isSignedIn ? (
-                    <Link href="/profile">
-                      {session.user.name || "My profile"}
-                    </Link>
+                    <UserButton className="cursor-pointer" size="icon" />
                   ) : (
                     <>
                       <Link href="/auth/sign-in">Sign in</Link>
