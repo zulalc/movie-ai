@@ -1,0 +1,292 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+//npx prisma migrate dev --name init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --------------------
+// ENUMS
+// --------------------
+
+enum ActivityType {
+  REVIEWED_MOVIE
+  ADDED_TO_WATCHLIST
+  FAVORITED_MOVIE
+  LIKED_MOVIE
+  WATCHED_MOVIE
+  CREATED_LIST
+  FOLLOWED_USER
+  COMMENTED_ON_REVIEW
+}
+
+// --------------------
+// PROFILE
+// --------------------
+
+model Profile {
+  id          String   @id @default(cuid())
+  authUserId  String   @unique
+  username    String   @unique
+  displayName String?
+  bio         String?  @db.VarChar(300)
+  avatarUrl   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  favorites              Favorite[]
+  watchlist              WatchlistItem[]
+  lists                  MovieList[]
+  reviews                Review[]
+  reviewLikes            ReviewLike[]
+  comments               ReviewComment[]
+  aiDescription          String?         @db.Text
+  aiDescriptionUpdatedAt DateTime?
+
+  following Follow[] @relation("UserFollowing")
+  followers Follow[] @relation("UserFollowers")
+
+  activities         Activity[]     @relation("ActivityActor")
+  receivedActivities Activity[]     @relation("ActivityTarget")
+  likedMovies        LikedMovie[]
+  watchedMovies      WatchedMovie[]
+}
+
+// --------------------
+// MOVIES
+// --------------------
+
+model Movie {
+  id               String    @id @default(cuid())
+  tmdbId           Int       @unique
+  title            String
+  originalTitle    String?
+  overview         String?   @db.Text
+  posterPath       String?
+  backdropPath     String?
+  releaseDate      DateTime? @db.Date
+  runtime          Int?
+  genres           String[]  @default([])
+  originalLanguage String?
+  voteAverage      Float?
+  voteCount        Int?
+  popularity       Float?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  favorites  Favorite[]
+  watchlist  WatchlistItem[]
+  listItems  ListItem[]
+  reviews    Review[]
+  activities Activity[]
+
+  likedBy   LikedMovie[]
+  watchedBy WatchedMovie[]
+
+  @@index([title])
+  @@index([releaseDate])
+}
+
+// --------------------
+// FAVORITES
+// --------------------
+
+model Favorite {
+  id        String   @id @default(cuid())
+  profileId String
+  movieId   String
+  createdAt DateTime @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  movie   Movie   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, movieId])
+}
+
+model LikedMovie {
+  id        String   @id @default(cuid())
+  profileId String
+  movieId   String
+  createdAt DateTime @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  movie   Movie   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, movieId])
+}
+
+model WatchedMovie {
+  id        String    @id @default(cuid())
+  profileId String
+  movieId   String
+  watchedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  movie   Movie   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  review  Review?
+
+  @@index([profileId, watchedAt])
+  @@index([movieId])
+}
+
+// --------------------
+// WATCHLIST
+// --------------------
+
+model WatchlistItem {
+  id        String   @id @default(cuid())
+  profileId String
+  movieId   String
+  createdAt DateTime @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  movie   Movie   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, movieId])
+}
+
+// --------------------
+// CUSTOM MOVIE LISTS
+// --------------------
+
+model MovieList {
+  id          String   @id @default(cuid())
+  profileId   String
+  name        String
+  description String?  @db.VarChar(500)
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  profile    Profile    @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  items      ListItem[]
+  activities Activity[]
+
+  @@index([profileId])
+}
+
+model ListItem {
+  id       String   @id @default(cuid())
+  listId   String
+  movieId  String
+  position Int      @default(0)
+  addedAt  DateTime @default(now())
+
+  list  MovieList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  movie Movie     @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, movieId])
+  @@index([listId, position])
+}
+
+// --------------------
+// REVIEWS
+// --------------------
+
+model Review {
+  id             String   @id @default(cuid())
+  profileId      String
+  movieId        String
+  watchedMovieId String   @unique
+  rating         Float
+  content        String?  @db.Text
+  isSpoiler      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  profile      Profile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  movie        Movie        @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  watchedMovie WatchedMovie @relation(fields: [watchedMovieId], references: [id], onDelete: Cascade)
+
+  likes      ReviewLike[]
+  comments   ReviewComment[]
+  activities Activity[]
+
+  @@index([movieId])
+  @@index([profileId])
+}
+
+// --------------------
+// REVIEW LIKES
+// --------------------
+
+model ReviewLike {
+  id        String   @id @default(cuid())
+  profileId String
+  reviewId  String
+  createdAt DateTime @default(now())
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  review  Review  @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, reviewId])
+  @@index([reviewId])
+}
+
+// --------------------
+// REVIEW COMMENTS
+// --------------------
+
+model ReviewComment {
+  id        String   @id @default(cuid())
+  profileId String
+  reviewId  String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  review  Review  @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId, createdAt])
+}
+
+// --------------------
+// FOLLOWING
+// --------------------
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  Profile @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following Profile @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+}
+
+// --------------------
+// ACTIVITY FEED
+// --------------------
+
+model Activity {
+  id              String       @id @default(cuid())
+  actorId         String
+  type            ActivityType
+  movieId         String?
+  reviewId        String?
+  listId          String?
+  targetProfileId String?
+  createdAt       DateTime     @default(now())
+
+  actor         Profile    @relation("ActivityActor", fields: [actorId], references: [id], onDelete: Cascade)
+  targetProfile Profile?   @relation("ActivityTarget", fields: [targetProfileId], references: [id], onDelete: Cascade)
+  movie         Movie?     @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  review        Review?    @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  list          MovieList? @relation(fields: [listId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+}
