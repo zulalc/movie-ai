@@ -34,7 +34,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
               account: "profile",
             },
           }}
-          socialProviders={["google", "github"]}
           emailAndPassword={{ requireEmailVerification: false }}
           navigate={({ to, replace }) => {
             const path = getSafeRedirectTo(to, window.location.origin);
