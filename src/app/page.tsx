@@ -8,6 +8,8 @@ import {
 } from "@/lib/tmdb";
 import { ArrowRight, Play, Star } from "lucide-react";
 import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { getAuthSession } from "@/lib/auth/server";
 
 export default async function Home() {
   const [trending, popular, topRated, upcoming] = await Promise.all([
@@ -16,6 +18,34 @@ export default async function Home() {
     fetchTopRated(1),
     fetchUpcoming(1),
   ]);
+
+  // Get the current user
+  const { data: session } = await getAuthSession();
+
+  // Get their profile and liked movies
+  const profile = session?.user
+    ? await prisma.profile.findUnique({
+        where: { authUserId: session.user.id },
+        select: {
+          id: true,
+          likedMovies: {
+            select: {
+              movie: {
+                select: {
+                  tmdbId: true,
+                },
+              },
+            },
+          },
+        },
+      })
+    : null;
+
+  const isAuthenticated = Boolean(session?.user);
+  const hasProfile = Boolean(profile);
+
+  const likedMovieIds =
+    profile?.likedMovies.map((item) => item.movie.tmdbId) ?? [];
 
   const featured = trending[0];
 
@@ -99,6 +129,9 @@ export default async function Home() {
           description="The movies everyone's talking about."
           movies={trending}
           link="/explore"
+          likedMovieIds={likedMovieIds}
+          isAuthenticated={isAuthenticated}
+          hasProfile={hasProfile}
         />
 
         <MovieSection
@@ -106,6 +139,9 @@ export default async function Home() {
           description="Popular picks worth adding to your watchlist."
           movies={popular.results}
           link="/explore?category=popular"
+          likedMovieIds={likedMovieIds}
+          isAuthenticated={isAuthenticated}
+          hasProfile={hasProfile}
         />
 
         <MovieSection
@@ -113,6 +149,9 @@ export default async function Home() {
           description="Movies that have earned their place."
           movies={topRated.results}
           link="/explore?category=top-rated"
+          likedMovieIds={likedMovieIds}
+          isAuthenticated={isAuthenticated}
+          hasProfile={hasProfile}
         />
 
         <MovieSection
@@ -120,6 +159,9 @@ export default async function Home() {
           description="A first look at what's on the horizon."
           movies={upcoming.results}
           link="/explore?category=upcoming"
+          likedMovieIds={likedMovieIds}
+          isAuthenticated={isAuthenticated}
+          hasProfile={hasProfile}
         />
       </div>
     </div>
