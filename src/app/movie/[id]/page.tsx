@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock3, Star, Play } from "lucide-react";
+import { prisma } from "@/lib/prisma";
 
 import {
   fetchDetails,
@@ -10,6 +11,8 @@ import {
   imagePath,
   imagePathOriginal,
 } from "@/lib/tmdb";
+import { getAuthSession } from "@/lib/auth/server";
+import { LikeButton } from "@/components/movie/LikeButton";
 
 interface MoviePageProps {
   params: Promise<{ id: string }>;
@@ -71,6 +74,29 @@ export default async function MoviePage({ params }: MoviePageProps) {
   const releaseYear = movie.release_date
     ? new Date(movie.release_date).getFullYear()
     : "N/A";
+
+  const { data: session } = await getAuthSession();
+
+  const profile = session?.user
+    ? await prisma.profile.findUnique({
+        where: { authUserId: session.user.id },
+        select: { id: true },
+      })
+    : null;
+
+  const isLiked = profile
+    ? Boolean(
+        await prisma.likedMovie.findFirst({
+          where: {
+            profileId: profile.id,
+            movie: {
+              is: { tmdbId: movieId },
+            },
+          },
+          select: { id: true },
+        }),
+      )
+    : false;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -150,17 +176,26 @@ export default async function MoviePage({ params }: MoviePageProps) {
               {movie.overview || "No overview available for this movie."}
             </p>
 
-            {trailer && (
-              <a
-                href={`https://www.youtube.com/watch?v=${trailer.key}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-medium text-primary-foreground transition hover:opacity-90"
-              >
-                <Play size={18} fill="currentColor" />
-                Watch trailer
-              </a>
-            )}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {trailer && (
+                <a
+                  href={`https://www.youtube.com/watch?v=${trailer.key}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+                >
+                  <Play size={18} fill="currentColor" />
+                  Watch trailer
+                </a>
+              )}
+
+              <LikeButton
+                tmdbId={movieId}
+                initialIsLiked={isLiked}
+                isAuthenticated={Boolean(session?.user)}
+                hasProfile={Boolean(profile)}
+              />
+            </div>
           </div>
         </div>
       </section>

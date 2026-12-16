@@ -7,7 +7,8 @@ import {
   fetchUpcoming,
 } from "@/lib/tmdb";
 import { MovieGrid } from "@/components/explore/MovieGrid";
-
+import { prisma } from "@/lib/prisma";
+import { getAuthSession } from "@/lib/auth/server";
 const categories = [
   {
     value: "trending",
@@ -61,6 +62,31 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
   )!;
 
   const data = await activeCategory.fetch(1);
+  const { data: session } = await getAuthSession();
+
+  const profile = session?.user
+    ? await prisma.profile.findUnique({
+        where: { authUserId: session.user.id },
+        select: {
+          id: true,
+          likedMovies: {
+            select: {
+              movie: {
+                select: {
+                  tmdbId: true,
+                },
+              },
+            },
+          },
+        },
+      })
+    : null;
+
+  const isAuthenticated = Boolean(session?.user);
+  const hasProfile = Boolean(profile);
+
+  const likedMovieIds =
+    profile?.likedMovies.map((item) => item.movie.tmdbId) ?? [];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -118,6 +144,9 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
           initialPage={1}
           totalPages={data.total_pages}
           category={selectedCategory}
+          likedMovieIds={likedMovieIds}
+          isAuthenticated={isAuthenticated}
+          hasProfile={hasProfile}
         />
       </div>
     </div>

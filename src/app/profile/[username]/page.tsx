@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
-import { UserRound } from "lucide-react";
+import { UserRound, Film } from "lucide-react";
+import { ProfileMovieSection } from "@/components/profile/ProfileMovieSection";
 
 type ProfilePageProps = {
   params: Promise<{
@@ -21,6 +23,37 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
       bio: true,
       avatarUrl: true,
       createdAt: true,
+
+      favorites: {
+        orderBy: { createdAt: "desc" },
+        take: 4,
+        select: {
+          movie: {
+            select: {
+              id: true,
+              tmdbId: true,
+              title: true,
+              posterPath: true,
+            },
+          },
+        },
+      },
+
+      watchlist: {
+        orderBy: { createdAt: "desc" },
+        take: 8,
+        select: {
+          movie: {
+            select: {
+              id: true,
+              tmdbId: true,
+              title: true,
+              posterPath: true,
+            },
+          },
+        },
+      },
+
       _count: {
         select: {
           watchedMovies: true,
@@ -45,8 +78,12 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
     { label: "Following", value: profile._count.following },
   ];
 
+  const favoriteMovies = profile.favorites.map((item) => item.movie);
+  const watchlistMovies = profile.watchlist.map((item) => item.movie);
+
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl px-6 py-12">
+      {/* Profile header */}
       <section className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <div className="flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted">
           {profile.avatarUrl ? (
@@ -81,6 +118,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
         </div>
       </section>
 
+      {/* Profile statistics */}
       <section className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-5">
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-xl border bg-card p-5">
@@ -89,6 +127,20 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
           </div>
         ))}
       </section>
+
+      {/* Favorite movies */}
+      <ProfileMovieSection
+        title="Favorite Movies"
+        movies={favoriteMovies}
+        emptyMessage="No favorite movies yet."
+      />
+
+      {/* Watchlist */}
+      <ProfileMovieSection
+        title="Watchlist"
+        movies={watchlistMovies}
+        emptyMessage="This watchlist is empty."
+      />
     </main>
   );
 }
