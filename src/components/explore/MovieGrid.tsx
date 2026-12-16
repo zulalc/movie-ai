@@ -7,6 +7,7 @@ import { Loader2, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import type { Movie } from "@/lib/tmdb";
+import { LikeButton } from "../movie/LikeButton";
 
 const imagePath = "https://image.tmdb.org/t/p/w500";
 
@@ -15,6 +16,9 @@ interface MovieGridProps {
   initialPage: number;
   totalPages: number;
   category: string;
+  likedMovieIds: number[];
+  isAuthenticated: boolean;
+  hasProfile: boolean;
 }
 
 export function MovieGrid({
@@ -22,6 +26,9 @@ export function MovieGrid({
   initialPage,
   totalPages,
   category,
+  likedMovieIds,
+  isAuthenticated,
+  hasProfile,
 }: MovieGridProps) {
   const [movies, setMovies] = useState(initialMovies);
   const [page, setPage] = useState(initialPage);
@@ -62,30 +69,40 @@ export function MovieGrid({
     <div>
       <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {movies.map((movie) => (
-          <Link
-            key={movie.id}
-            href={`/movie/${movie.id}`}
-            className="group min-w-0"
-          >
+          <div key={movie.id} className="group min-w-0">
             <div className="relative mb-3 aspect-2/3 overflow-hidden rounded-lg bg-card">
-              {movie.poster_path ? (
-                <Image
-                  src={`${imagePath}${movie.poster_path}`}
-                  alt={movie.title}
-                  fill
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 17vw"
-                  className="object-cover shadow-sm transition-all duration-300 group-hover:scale-[1.03] group-hover:shadow-lg"
+              <Link href={`/movie/${movie.id}`} className="block size-full">
+                {movie.poster_path ? (
+                  <Image
+                    src={`${imagePath}${movie.poster_path}`}
+                    alt={movie.title}
+                    fill
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 17vw"
+                    className="object-cover shadow-sm transition-all duration-300 group-hover:scale-[1.03] group-hover:shadow-lg"
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                    No poster available
+                  </div>
+                )}
+              </Link>
+
+              <div className="absolute right-3 top-3 z-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+                <LikeButton
+                  tmdbId={movie.id}
+                  initialIsLiked={likedMovieIds.includes(movie.id)}
+                  isAuthenticated={isAuthenticated}
+                  hasProfile={hasProfile}
+                  onDetailsPage={false}
                 />
-              ) : (
-                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                  No poster available
-                </div>
-              )}
+              </div>
             </div>
 
-            <h3 className="truncate font-medium transition group-hover:text-primary">
-              {movie.title}
-            </h3>
+            <Link href={`/movie/${movie.id}`}>
+              <h3 className="truncate font-medium transition group-hover:text-primary">
+                {movie.title}
+              </h3>
+            </Link>
 
             <div className="mt-1 flex items-center justify-between gap-2 text-sm text-muted-foreground">
               <span>
@@ -97,18 +114,18 @@ export function MovieGrid({
                 {movie.vote_average.toFixed(1)}
               </span>
             </div>
-          </Link>
+          </div>
         ))}
       </div>
 
       {/* Load more */}
       {hasMore && (
-        <div className="mt-14 flex flex-col items-center gap-3">
+        <div className=" mt-14 flex flex-col items-center gap-3">
           <Button
             onClick={loadMore}
             disabled={loading}
             variant="outline"
-            className="min-w-36"
+            className="cursor-pointer min-w-36"
           >
             {loading ? (
               <>

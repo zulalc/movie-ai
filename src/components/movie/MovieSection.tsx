@@ -3,17 +3,25 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import MovieCard from "./MovieCard";
 
+type MovieSectionProps = {
+  title: string;
+  description: string;
+  movies: Movie[];
+  link: string;
+  likedMovieIds: number[];
+  isAuthenticated: boolean;
+  hasProfile: boolean;
+};
+
 function MovieSection({
   title,
   description,
   movies,
   link,
-}: {
-  title: string;
-  description: string;
-  movies: Movie[];
-  link: string;
-}) {
+  likedMovieIds,
+  isAuthenticated,
+  hasProfile,
+}: MovieSectionProps) {
   if (!movies?.length) return null;
 
   return (
@@ -35,7 +43,13 @@ function MovieSection({
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {movies.slice(0, 10).map((movie) => (
-          <MovieCard key={movie.id} movie={movie} />
+          <MovieCard
+            key={movie.id}
+            movie={movie}
+            initialIsLiked={likedMovieIds.includes(movie.id)}
+            isAuthenticated={isAuthenticated}
+            hasProfile={hasProfile}
+          />
         ))}
       </div>
     </section>
